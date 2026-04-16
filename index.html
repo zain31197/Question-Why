@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Question Why — A structured thinking system where every reply must be a question. Deep conversations, not quick reactions." />
+  <title>QW — Question Why</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ═══════════════ TOP NAV ═══════════════ -->
+  <nav id="top-nav">
+    <div class="nav-left">
+      <div class="logo" id="logo">
+        <span class="logo-icon">?</span>
+        <span class="logo-text">Question<span class="logo-accent">Why</span></span>
+      </div>
+    </div>
+    <div class="nav-center">
+      <div class="nav-stats">
+        <div class="stat-pill" id="stat-threads">
+          <span class="stat-icon">◉</span>
+          <span class="stat-label">Threads</span>
+          <span class="stat-value" id="thread-count">0</span>
+        </div>
+        <div class="stat-pill" id="stat-entries">
+          <span class="stat-icon">⊙</span>
+          <span class="stat-label">Entries</span>
+          <span class="stat-value" id="entry-count">0</span>
+        </div>
+        <div class="stat-pill" id="stat-depth">
+          <span class="stat-icon">↕</span>
+          <span class="stat-label">Max Depth</span>
+          <span class="stat-value">12</span>
+        </div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button class="btn-create" id="btn-new-thread" title="Start a new thread">
+        <span class="btn-icon">+</span>
+        <span class="btn-label">New Thread</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ═══════════════ MAIN LAYOUT ═══════════════ -->
+  <main id="app-main">
+    <!-- SIDEBAR: Thread List -->
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <h2>Threads</h2>
+        <span class="sidebar-badge" id="sidebar-count">0</span>
+        <button id="sort-toggle">Sort: Recent</button>
+      </div>
+      <div class="sidebar-search">
+        <input type="text" id="thread-search" placeholder="Search threads…" autocomplete="off" />
+      </div>
+      <div class="thread-list" id="thread-list">
+        <!-- threads rendered here -->
+      </div>
+      <div class="sidebar-empty" id="sidebar-empty">
+        <div class="empty-icon">?</div>
+        <p>No threads yet.</p>
+        <p class="empty-sub">Start a conversation by asking a question.</p>
+      </div>
+    </aside>
+
+    <!-- CONTENT: Tree View -->
+    <section id="content-area">
+      <!-- Welcome / empty state -->
+      <div id="welcome-screen" class="welcome-visible">
+        <div class="welcome-card">
+          <div class="welcome-glyph">?</div>
+          <h1>Question Why</h1>
+          <p class="welcome-tagline">A structured thinking system.<br/>Every reply must be a question.</p>
+          <div class="welcome-rules">
+            <div class="rule-item">
+              <span class="rule-icon">❓</span>
+              <div>
+                <strong>Mandatory Questions</strong>
+                <p>Every entry must contain a genuine question (? required, 5+ words).</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">⏳</span>
+              <div>
+                <strong>Reflection Timer</strong>
+                <p>20-second minimum thinking time before you can submit.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🚦</span>
+              <div>
+                <strong>Rate Limiting</strong>
+                <p>Maximum 3 submissions per minute. Think before you write.</p>
+              </div>
+            </div>
+            <div class="rule-item">
+              <span class="rule-icon">🌳</span>
+              <div>
+                <strong>Tree Structure</strong>
+                <p>Conversations branch — no linear feeds, no infinite scroll.</p>
+              </div>
+            </div>
+          </div>
+          <button class="btn-create btn-welcome" id="btn-welcome-create">
+            <span class="btn-icon">+</span>
+            <span class="btn-label">Start Your First Thread</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Active thread view -->
+      <div id="thread-view" class="thread-hidden">
+        <div class="thread-header" id="thread-header">
+          <div class="thread-header-left">
+            <h2 id="thread-title"></h2>
+            <div class="thread-meta">
+              <span class="meta-pill" id="thread-depth-badge">Depth: 0</span>
+              <span class="meta-pill" id="thread-entries-badge">Entries: 0</span>
+              <span class="meta-pill meta-score" id="thread-score-badge">Score: 0.00</span>
+            </div>
+          </div>
+        </div>
+        <div class="tree-container" id="tree-container">
+          <!-- tree nodes rendered here -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ═══════════════ COMPOSE MODAL ═══════════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="compose-modal">
+      <div class="modal-header">
+        <h3 id="modal-title">New Thread</h3>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+
+      <!-- replying-to context -->
+      <div class="reply-context" id="reply-context">
+        <span class="reply-label">Replying to:</span>
+        <p class="reply-preview" id="reply-preview"></p>
+      </div>
+
+      <div class="modal-body">
+        <textarea
+          id="compose-textarea"
+          placeholder="Ask a thoughtful question…"
+          rows="5"
+          maxlength="2000"
+        ></textarea>
+
+        <!-- Validation indicators -->
+        <div class="compose-indicators">
+          <div class="indicator" id="ind-question">
+            <span class="ind-icon ind-fail">✕</span>
+            <span class="ind-text">Must contain a question (?)</span>
+          </div>
+          <div class="indicator" id="ind-wordcount">
+            <span class="ind-icon ind-fail">✕</span>
+            <span class="ind-text">Minimum 5 words</span>
+          </div>
+          <div class="indicator" id="ind-timer">
+            <span class="ind-icon ind-fail">⏳</span>
+            <span class="ind-text">Reflection timer: <span id="timer-display">20s</span></span>
+          </div>
+          <div class="indicator" id="ind-ratelimit">
+            <span class="ind-icon ind-pass">✓</span>
+            <span class="ind-text">Rate limit: <span id="rate-display">3 remaining</span></span>
+          </div>
+        </div>
+
+        <!-- Timer ring -->
+        <div class="timer-ring-container" id="timer-ring-container">
+          <svg class="timer-ring" viewBox="0 0 80 80">
+            <circle class="timer-ring-bg" cx="40" cy="40" r="34" />
+            <circle class="timer-ring-progress" id="timer-ring-progress" cx="40" cy="40" r="34" />
+          </svg>
+          <span class="timer-ring-text" id="timer-ring-text">20</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="compose-meta">
+          <span id="word-count-display">0 words</span>
+          <span id="char-count-display">0 / 2000</span>
+        </div>
+        <button class="btn-submit" id="btn-submit" disabled>
+          <span class="btn-label">Submit</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ TOAST CONTAINER ═══════════════ -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
